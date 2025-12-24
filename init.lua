@@ -143,6 +143,24 @@ vim.keymap.set('n', '<leader>cf', ":let @+ = expand('%:t')<CR>", { noremap = tru
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
 --  See `:help vim.hl.on_yank()`
+--
+--
+local save_group = vim.api.nvim_create_augroup('saveOnInsertExit', { clear = true })
+
+vim.api.nvim_create_autocmd('InsertLeave', {
+  group = save_group,
+  pattern = '*',
+  callback = function()
+    vim.cmd 'update'
+  end,
+})
+-- vim.api.nvim_create_autocmd('TextChanged', {
+--   group = save_group,
+--   pattern = '*',
+--   callback = function()
+--     vim.cmd 'update'
+--   end,
+-- })
 
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
