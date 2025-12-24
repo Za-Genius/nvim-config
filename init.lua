@@ -150,8 +150,11 @@ local save_group = vim.api.nvim_create_augroup('saveOnInsertExit', { clear = tru
 vim.api.nvim_create_autocmd('InsertLeave', {
   group = save_group,
   pattern = '*',
-  callback = function()
-    vim.cmd 'update'
+  callback = function(ev)
+    local buf_type = vim.bo[ev.buf].buftype
+    if buf_type == '' and vim.api.nvim_buf_get_name(ev.buf) ~= '' then
+      vim.cmd 'update'
+    end
   end,
 })
 -- vim.api.nvim_create_autocmd('TextChanged', {
