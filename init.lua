@@ -465,6 +465,23 @@ require('lazy').setup({
       --    That is to say, every time a new file is opened that is associated with
       --    an lsp (for example, opening `main.rs` is associated with `rust_analyzer`) this
       --    function will be executed to configure the current buffer
+
+      vim.api.nvim_create_autocmd('BufWritePost', {
+
+        group = vim.api.nvim_create_augroup('FugitiveAutoAdd', { clear = true }),
+        callback = function()
+          local file = vim.fn.expand '%:p'
+          local result = vim.fn.system('git ls-files --error-unmatch ' .. vim.fn.shellescape(file))
+          local is_not_tracked = vim.v.shell_error ~= 0
+          if vim.fn.FugitiveGitDir() ~= '' then
+            if is_not_tracked then
+              vim.cmd 'Git add %'
+              print('...staged ' .. vim.fn.expand '%:p')
+            end
+          end
+        end,
+      })
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
         callback = function(event)
@@ -615,6 +632,7 @@ require('lazy').setup({
       --  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
       --  - settings (table): Override the default settings passed when initializing the server.
       -- For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
+
       local servers = {
         -- clangd = {},
         gopls = {},
@@ -627,9 +645,7 @@ require('lazy').setup({
         --
         -- But for many setups, the LSP (`ts_ls`) will work just fine
         ts_ls = {},
-
-        --
-
+        emmet_ls = {},
         lua_ls = {
           -- cmd = { ... },
           -- filetypes = { ... },
